@@ -31,8 +31,23 @@ import {
 
 const WRAPPER_CONTAINERS = new Set(['Form', 'Card', 'Grid', 'Modal', 'Space', 'FormList']);
 const ITEMS_CONTAINERS = new Set(['Tabs', 'Collapse']);
+const VALID_CUSTOM_CODE_FILES = new Set(['page.tsx', 'template.tsx', 'query.ts', 'mutation.ts', 'PageContext.tsx']);
 const HEX_16_RE = /^[0-9a-f]{16}$/;
 const SAFE_ID_RE = /^[A-Za-z0-9]+$/;
+
+function findDriftTestCommand(startDir) {
+  let cur = startDir;
+  for (let i = 0; i < 10; i++) {
+    const candidate = path.join(cur, 'tests', 'integration', 'data', 'builder-drift.test.ts');
+    if (fs.existsSync(candidate)) {
+      return 'npx vitest run --project integration-data tests/integration/data/builder-drift.test.ts';
+    }
+    const parent = path.dirname(cur);
+    if (parent === cur) break;
+    cur = parent;
+  }
+  return null;
+}
 
 function readJsonSafe(filePath, errors, required = false) {
   if (!fs.existsSync(filePath)) {
@@ -339,6 +354,20 @@ function validateScreen(screenDir, builderRoot) {
     });
   }
 
+  if (page.customCodeFiles !== undefined) {
+    if (!Array.isArray(page.customCodeFiles)) {
+      errors.push('page.json -> customCodeFiles must be an array of filenames.');
+    } else {
+      for (const f of page.customCodeFiles) {
+        if (!VALID_CUSTOM_CODE_FILES.has(f)) {
+          warnings.push(`Unexpected entry "${f}" in page.json -> customCodeFiles (expected one of: ${[...VALID_CUSTOM_CODE_FILES].join(', ')}).`);
+        }
+      }
+    }
+  }
+
+  const driftTestCommand = findDriftTestCommand(screenDir);
+
   return {
     ok: errors.length === 0,
     screenDir,
@@ -354,6 +383,7 @@ function validateScreen(screenDir, builderRoot) {
     },
     errors,
     warnings,
+    driftTestCommand,
     localStorageClear: page.pageId ? getLocalStorageClearSnippet(page.pageId) : null,
   };
 }

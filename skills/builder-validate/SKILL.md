@@ -26,5 +26,6 @@ Run the bundled deterministic validator on any Maestro screen folder (`frontend`
 3. Present a concise report in **Spanish**:
    - **Estado:** `✅ VÁLIDA` (`ok: true`) o `❌ CON ERRORES` (`ok: false`) + conteo de componentes y si `builderSchemaChecked` estuvo activo.
    - **Errores críticos** (bloquean Load/Save del Builder) y **Advertencias**.
+   - **Drift Test (si el proyecto tiene `builder-drift.test.ts`):** si `driftTestCommand` aparece en la salida, ofrecer correrlo (o mostrar el comando) para confirmar que ningún archivo no marcado en `isCustomCode` / `page.json.customCodeFiles` difiere de lo que genera `PageDraft.save()`.
    - **Comando obligatorio para limpiar `localStorage` en el Builder (`F12` → Console + recargar):** mostrar exactamente `localStorageClear` del JSON de salida.
    - Si se requieren nuevos IDs o nombres exactos para corregir errores, usar [builder-ids.mjs](./scripts/builder-ids.mjs) (nunca inventarlos a mano).

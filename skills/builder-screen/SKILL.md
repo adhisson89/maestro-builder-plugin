@@ -26,7 +26,9 @@ Generate or modify Maestro Screen Builder screens (`frontend` or `customer-porta
    - `Form`, `Card`, `Grid`, `Modal`, `Space`, `FormList` → `"nested": "wrapper"` (or `"direct"`) + `children: { rowId, cols, numberOfColumn, property }`.
    - `Radio`, `Tabs`, `Collapse` → `"nested": "items"`.
    - Leaf widgets (`Input`, `Select`, `DatePicker`, `Checkbox`, `Button`, `Text`, `Address`, `PhoneNumber`, `SketchPad`, etc.) → no `children`.
-6. **Protect custom TSX with `"isCustomCode": true`** in `components.json` whenever a component has custom hooks, `usePageContext`, conditional visibility, custom `onFinish`, or `Steps`. Note: adding children inside an `isCustomCode: true` `Form` requires manually rendering/mapping them in `Form_<id>.tsx` + `mutation.ts` + JSONs.
+6. **Protect custom code (`isCustomCode` & `customCodeFiles`)**:
+   - In `components.json`, set `"isCustomCode": true` on any component `.tsx` with custom hooks, `usePageContext`, conditional visibility, custom `onFinish`, or `Steps`. Note: adding children inside an `isCustomCode: true` `Form` requires manually rendering/mapping them in `Form_<id>.tsx` + `mutation.ts` + JSONs.
+   - In `page.json`, if you hand-edit root generated files (`page.tsx`, `template.tsx`, `query.ts`, `mutation.ts`, `PageContext.tsx`), list them in `"customCodeFiles": [...]` so Builder Save won't overwrite them and `builder-drift.test.ts` passes.
 7. **Optional query params**: Always set `"validateParams": true` in `query.json` / `page.json -> queries` when an endpoint has optional params.
 8. **Own `PageContext` import only**: Components MUST import `usePageContext` from their own screen (`<importPath>/PageContext` or `../PageContext`), never from another screen.
 9. **ALWAYS run [validate-screen.mjs](./scripts/validate-screen.mjs) before finishing** and give the user the `localStorage` clear snippet if the screen already existed in the Builder.
